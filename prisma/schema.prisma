@@ -1,0 +1,67 @@
+enum Weekday {
+  MON
+  TUE
+  WED
+  THU
+  FRI
+  SAT
+  SUN
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  email String @unique
+  password String
+  createdAt DateTime @default(now())
+}
+
+model Customer {
+  id Int @id @default(autoincrement()) 
+  name String
+  email String @unique
+  phone String
+  appointments Appointment[]
+}
+
+model Appointment {
+  id Int @id @default(autoincrement()) 
+  customer Customer @relation(fields: [customerId], references: [id])
+  customerId Int
+  startAt DateTime @db.Timestamptz(6)
+  service Service  @relation(fields: [serviceId], references: [id])
+  serviceId Int
+
+  @@index([startAt])
+  @@index([customerId])
+}
+
+model Service {
+  id Int @id @default(autoincrement()) 
+  name String
+  price Float
+  duration Int
+  appointments Appointment[]
+}
+
+model OpeningRule {
+  id            Int      @id @default(autoincrement())
+  weekday       Weekday  @unique
+  isClosed      Boolean  @default(false)
+
+  dayStartMin   Int?
+  breakStartMin Int?
+  breakEndMin   Int?
+  dayEndMin     Int?
+
+  @@index([weekday])
+}
+
+
